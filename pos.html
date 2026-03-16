@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS System</title>
+    <link rel="icon" href="https://img.icons8.com/color/1200/msi.jpg" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #f4f4f4;
+      }
+      .sidebar {
+        height: 100vh;
+        background: white;
+        border-right: 1px solid #ddd;
+        padding: 20px;
+      }
+      .product-area {
+        height: 100vh;
+        overflow-y: auto;
+        padding: 20px;
+      }
+      .cart {
+        height: 100vh;
+        background: white;
+        border-left: 1px solid #ddd;
+        padding: 20px;
+
+        display: flex;
+        flex-direction: column;
+      }
+      #cart_list {
+        flex: 1;
+        overflow-y: auto;
+      }
+      .product-card img {
+        height: 130px;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <!-- LEFT SIDE -->
+        <div class="col-md-2 sidebar">
+          <h5>Category</h5>
+          <button
+            class="btn btn-light w-100 mb-2"
+            style="background-color: blue; color: white"
+          >
+            All
+          </button>
+          <button class="btn btn-light w-100 mb-2">Drinks</button>
+          <button class="btn btn-light w-100 mb-2">Food</button>
+          <button class="btn btn-light w-100 mb-2">Snack</button>
+          <button class="btn btn-light w-100 mb-2">Coffee</button>
+          <button class="btn btn-light w-100 mb-2">Dessert</button>
+          <button class="btn btn-light w-100 mb-2">Promotion</button>
+          <button class="btn btn-danger w-100 mt-3" id="logoutBtn">
+            Logout
+          </button>
+        </div>
+
+        <!-- PRODUCT AREA -->
+        <div class="col-md-7 product-area">
+          <div class="row" id="product_card_container"></div>
+        </div>
+
+        <!-- RIGHT CART -->
+        <div class="col-md-3 cart">
+          <h5>Cart</h5>
+
+          <ul class="list-group mb-3" id="cart_list"></ul>
+
+          <div class="mt-auto">
+            <h4>Total: $<span id="total">0</span></h4>
+            <button class="btn btn-success w-100 mt-3" id="checkoutBtn">
+              Checkout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Protect page if not logged in
+      if (!localStorage.getItem("userRole")) {
+        window.location = "index.html";
+      }
+
+      // Logout
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", function () {
+          localStorage.removeItem("userRole");
+          window.location = "index.html";
+        });
+
+      // Sample products if localStorage empty
+      if (!localStorage.getItem("products")) {
+        let sample_products = [
+          {
+            name: "Pizza",
+            price: 5,
+            image:
+              "https://images.unsplash.com/photo-1594007654729-407eedc4fe24",
+          },
+          {
+            name: "Burger",
+            price: 4,
+            image:
+              "https://images.unsplash.com/photo-1568901346375-23c9450c58cd",
+          },
+          {
+            name: "Cola",
+            price: 1,
+            image:
+              "https://images.unsplash.com/photo-1580910051074-3eb694886505",
+          },
+          {
+            name: "Fried Chicken",
+            price: 6,
+            image:
+              "https://images.unsplash.com/photo-1606755962773-d324e2c1b67e",
+          },
+        ];
+        localStorage.setItem("products", JSON.stringify(sample_products));
+      }
+
+      // Render products
+      let product_container = document.getElementById("product_card_container");
+
+      function renderProducts() {
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+        let html = "";
+        for (let product of products) {
+          html += `
+    <div class="col-md-4 mb-3">
+      <div class="card product-card shadow-sm">
+        <img src="${product.image}" class="card-img-top">
+        <div class="card-body text-center">
+          <h6>${product.name}</h6>
+          <p style="color: blue;">$${product.price}</p>
+          <button class="btn btn-primary btn-sm" onclick="addToCart('${product.name}',${product.price})">Add</button>
+        </div>
+      </div>
+    </div>
+    `;
+        }
+        product_container.innerHTML = html;
+      }
+      renderProducts();
+
+      // Cart
+      let total = 0;
+      function addToCart(name, price) {
+        let cart = document.getElementById("cart_list");
+        let li = document.createElement("li");
+        li.className = "list-group-item d-flex justify-content-between";
+        li.innerHTML = `${name} <span>$${price}</span>`;
+        cart.appendChild(li);
+        total += price;
+        document.getElementById("total").innerText = total;
+      }
+
+      // Checkout
+      document
+        .getElementById("checkoutBtn")
+        .addEventListener("click", function () {
+          if (total === 0) {
+            alert("Cart is empty! Please add products.");
+            return;
+          }
+          alert("Order Completed! Total: $" + total);
+          // Clear cart
+          document.getElementById("cart_list").innerHTML = "";
+          total = 0;
+          document.getElementById("total").innerText = total;
+          // Redirect to success page
+          window.location = "success.html";
+        });
+    </script>
+  </body>
+</html>
